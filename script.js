@@ -230,28 +230,60 @@ function initContactForm() {
         const name = $('#contact-name', form).value.trim();
         const phone = $('#contact-phone', form).value.trim();
         const type = $('#contact-type', form).value;
+        const service = $('#contact-service', form).value;
+        const message = $('#contact-message', form).value.trim();
 
         if (!name || !phone || !type) {
             msgEl.textContent = '⚠️ Por favor completa tu nombre, teléfono y selecciona si eres cliente o maestro.';
             msgEl.className = 'form-message error';
+            msgEl.style.display = 'block';
             return;
         }
 
-        // Simulate send
         submitBtn.disabled = true;
         submitBtn.textContent = 'Enviando…';
 
-        await new Promise(r => setTimeout(r, 1400));
+        const payload = {
+            name,
+            phone,
+            type,
+            service,
+            message
+        };
 
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = `Enviar y buscar maestro
+        try {
+            const response = await fetch('https://mrmelki.app.n8n.cloud/webhook-test/ed93c0e7-d133-4ab1-871f-b90aa15a9284', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error('Error en la respuesta de red');
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `Enviar y buscar maestro
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
             </svg>`;
-        form.reset();
-        msgEl.textContent = '✅ ¡Mensaje recibido! Te contactamos en menos de 2 horas. Revisa tu WhatsApp.';
-        msgEl.className = 'form-message success';
-        msgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            form.reset();
+            msgEl.textContent = '✅ ¡Mensaje recibido! Te contactamos en menos de 2 horas. Revisa tu WhatsApp.';
+            msgEl.className = 'form-message success';
+            msgEl.style.display = 'block';
+            msgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (error) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `Enviar y buscar maestro
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>`;
+            msgEl.textContent = '❌ Hubo un error al enviar tu información. Por favor, intenta de nuevo.';
+            msgEl.className = 'form-message error';
+            msgEl.style.display = 'block';
+        }
     });
 }
 
