@@ -252,7 +252,7 @@ function initContactForm() {
         };
 
         try {
-            const response = await fetch('https://mrmelki.app.n8n.cloud/webhook-test/ed93c0e7-d133-4ab1-871f-b90aa15a9284', {
+            const response = await fetch('https://mrmelki.app.n8n.cloud/webhook/ed93c0e7-d133-4ab1-871f-b90aa15a9284', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
